@@ -1,6 +1,42 @@
-import { useState } from 'react'
+import { useState, useEffect, useRef } from 'react'
+import { motion } from 'framer-motion'
+import { gsap } from 'gsap'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
+
+gsap.registerPlugin(ScrollTrigger)
 
 const Contact = () => {
+  const formRef = useRef(null)
+  const infoRef = useRef(null)
+
+  useEffect(() => {
+    const ctx = gsap.context(() => {
+      gsap.from(formRef.current, {
+        x: -100,
+        opacity: 0,
+        duration: 1,
+        ease: 'power3.out',
+        scrollTrigger: {
+          trigger: formRef.current,
+          start: 'top 80%'
+        }
+      })
+
+      gsap.from(infoRef.current.children, {
+        x: 50,
+        opacity: 0,
+        duration: 0.8,
+        stagger: 0.2,
+        ease: 'power3.out',
+        scrollTrigger: {
+          trigger: infoRef.current,
+          start: 'top 80%'
+        }
+      })
+    })
+
+    return () => ctx.revert()
+  }, [])
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -38,7 +74,7 @@ const Contact = () => {
         {/* Two Column Layout */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16">
           {/* Left Column - Contact Form */}
-          <div className="bg-gray-50 rounded-3xl shadow-lg p-8 sm:p-10">
+          <div ref={formRef} className="bg-gray-50 rounded-3xl shadow-lg p-8 sm:p-10">
             <h3 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-8">
               Send Me a Message
             </h3>
@@ -105,17 +141,19 @@ const Contact = () => {
               ></textarea>
 
               {/* Submit Button */}
-              <button
+              <motion.button
                 type="submit"
-                className="w-full bg-[#D4B896] hover:bg-[#C4A886] text-white font-semibold py-4 px-8 rounded-xl transition-all hover:scale-105 shadow-md"
+                whileHover={{ scale: 1.05 }}
+                whileTap={{ scale: 0.95 }}
+                className="w-full bg-[#D4B896] hover:bg-[#C4A886] text-white font-semibold py-4 px-8 rounded-xl transition-all shadow-md"
               >
                 Send Message
-              </button>
+              </motion.button>
             </form>
           </div>
 
           {/* Right Column - Contact Info */}
-          <div className="space-y-8">
+          <div ref={infoRef} className="space-y-8">
             {/* WhatsApp */}
             <div className="flex gap-4">
               <div className="flex-shrink-0 w-14 h-14 bg-[#D4B896] text-white rounded-xl flex items-center justify-center">

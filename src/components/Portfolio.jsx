@@ -1,7 +1,32 @@
-import { useState } from 'react'
+import { useState, useEffect, useRef } from 'react'
+import { motion, AnimatePresence } from 'framer-motion'
+import { gsap } from 'gsap'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
+
+gsap.registerPlugin(ScrollTrigger)
 
 const Portfolio = () => {
   const [activeFilter, setActiveFilter] = useState('all')
+  const headerRef = useRef(null)
+  const sectionRef = useRef(null)
+
+  useEffect(() => {
+    const ctx = gsap.context(() => {
+      gsap.from(headerRef.current.children, {
+        y: 50,
+        opacity: 0,
+        duration: 0.8,
+        stagger: 0.2,
+        ease: 'power3.out',
+        scrollTrigger: {
+          trigger: headerRef.current,
+          start: 'top 80%'
+        }
+      })
+    }, sectionRef)
+
+    return () => ctx.revert()
+  }, [])
 
   const portfolioItems = [
     { id: 1, image: 'https://images.unsplash.com/photo-1595476108010-b4d1f102b1b1?w=800&q=80', category: 'bridal', alt: 'Bridal Makeup' },
@@ -27,10 +52,10 @@ const Portfolio = () => {
     : portfolioItems.filter(item => item.category === activeFilter)
 
   return (
-    <section className="py-16 sm:py-20 lg:py-24 bg-white">
+    <section ref={sectionRef} className="py-16 sm:py-20 lg:py-24 bg-white">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Header */}
-        <div className="text-center mb-12 sm:mb-16">
+        <div ref={headerRef} className="text-center mb-12 sm:mb-16">
           <h2 className="text-4xl sm:text-5xl lg:text-6xl font-bold text-gray-900 mb-4 sm:mb-6">
             Portfolio
           </h2>
@@ -41,9 +66,11 @@ const Portfolio = () => {
           {/* Filter Tabs */}
           <div className="flex flex-wrap justify-center gap-3 sm:gap-4">
             {categories.map((category) => (
-              <button
+              <motion.button
                 key={category.id}
                 onClick={() => setActiveFilter(category.id)}
+                whileHover={{ scale: 1.05 }}
+                whileTap={{ scale: 0.95 }}
                 className={`px-6 sm:px-8 py-3 rounded-lg font-semibold transition-all ${
                   activeFilter === category.id
                     ? 'bg-[#D4B896] text-white shadow-md'
@@ -51,31 +78,44 @@ const Portfolio = () => {
                 }`}
               >
                 {category.label}
-              </button>
+              </motion.button>
             ))}
           </div>
         </div>
 
         {/* Portfolio Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
-          {filteredItems.map((item) => (
-            <div
-              key={item.id}
-              className="group relative overflow-hidden rounded-3xl shadow-lg hover:shadow-2xl transition-all duration-300 aspect-[4/3]"
-            >
-              <img
+        <motion.div 
+          layout
+          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8"
+        >
+          <AnimatePresence mode="popLayout">
+            {filteredItems.map((item) => (
+              <motion.div
+                key={item.id}
+                layout
+                initial={{ opacity: 0, scale: 0.8 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.8 }}
+                transition={{ duration: 0.5 }}
+                whileHover={{ y: -10 }}
+                className="group relative overflow-hidden rounded-3xl shadow-lg hover:shadow-2xl transition-all duration-300 aspect-[4/3]"
+              >
+              <motion.img
                 src={item.image}
                 alt={item.alt}
-                className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
+                whileHover={{ scale: 1.1 }}
+                transition={{ duration: 0.5 }}
+                className="w-full h-full object-cover"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/0 to-black/0 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
                 <div className="absolute bottom-0 left-0 right-0 p-6">
                   <p className="text-white text-lg font-semibold">{item.alt}</p>
                 </div>
               </div>
-            </div>
-          ))}
-        </div>
+            </motion.div>
+            ))}
+          </AnimatePresence>
+        </motion.div>
 
         
       </div>

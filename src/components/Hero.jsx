@@ -11,43 +11,35 @@ const Hero = () => {
 
   useEffect(() => {
     const ctx = gsap.context(() => {
-      gsap.from(titleRef.current, {
-        y: 50,
-        opacity: 0,
-        duration: 1,
-        ease: 'power3.out',
-        delay: 0.2
-      })
-      gsap.from(subtitleRef.current, {
-        y: 30,
-        opacity: 0,
-        duration: 0.8,
-        ease: 'power3.out',
-        delay: 0.5
-      })
-      gsap.from(descRef.current, {
-        y: 30,
-        opacity: 0,
-        duration: 0.8,
-        ease: 'power3.out',
-        delay: 0.7
-      })
-      gsap.from(buttonsRef.current.children, {
-        y: 20,
-        opacity: 0,
-        duration: 0.6,
-        stagger: 0.2,
-        ease: 'power3.out',
-        delay: 0.9
-      })
-      gsap.from(socialRef.current.children, {
-        scale: 0,
-        opacity: 0,
-        duration: 0.5,
-        stagger: 0.1,
-        ease: 'back.out(1.7)',
-        delay: 1.3
-      })
+      gsap.fromTo(
+        titleRef.current,
+        { y: 50, opacity: 0 },
+        { y: 0, opacity: 1, duration: 1, ease: 'power3.out', delay: 0.2 }
+      )
+      gsap.fromTo(
+        subtitleRef.current,
+        { y: 30, opacity: 0 },
+        { y: 0, opacity: 1, duration: 0.8, ease: 'power3.out', delay: 0.5 }
+      )
+      gsap.fromTo(
+        descRef.current,
+        { y: 30, opacity: 0 },
+        { y: 0, opacity: 1, duration: 0.8, ease: 'power3.out', delay: 0.7 }
+      )
+      if (buttonsRef.current && buttonsRef.current.children.length > 0) {
+        gsap.fromTo(
+          buttonsRef.current.children,
+          { y: 20, opacity: 0 },
+          { y: 0, opacity: 1, duration: 0.6, stagger: 0.2, ease: 'power3.out', delay: 0.9 }
+        )
+      }
+      if (socialRef.current && socialRef.current.children.length > 0) {
+        gsap.fromTo(
+          socialRef.current.children,
+          { scale: 0, opacity: 0 },
+          { scale: 1, opacity: 1, duration: 0.5, stagger: 0.1, ease: 'back.out(1.7)', delay: 1.3 }
+        )
+      }
     }, heroRef)
 
     return () => ctx.revert()
@@ -65,37 +57,42 @@ const Hero = () => {
 
       {/* Content */}
       <div className="relative h-full flex flex-col items-center justify-center text-center px-4 sm:px-6 lg:px-8">
-        <h1 ref={titleRef} className="text-5xl sm:text-6xl md:text-7xl lg:text-8xl font-bold text-white mb-4 sm:mb-6">
-          Kanchan Singh
-        </h1>
+        {/* Full Screen Dark Overlay Background */}
+        <div className="absolute inset-0 bg-black/30"></div>
         
-        <p ref={subtitleRef} className="text-xl sm:text-2xl md:text-3xl text-white/90 mb-6 sm:mb-8 font-light">
-          Model | Makeup Artist | Influencer | Miss UP 2024
-        </p>
-        
-        <p ref={descRef} className="text-base sm:text-lg md:text-xl text-white/80 mb-8 sm:mb-12 max-w-3xl">
-          Creating beauty that turns heads and transforms dreams into reality
-        </p>
+        {/* Content Container */}
+        <div className="relative z-10 w-full max-w-5xl">
+          <h1 ref={titleRef} className="text-5xl sm:text-6xl md:text-7xl lg:text-8xl font-bold text-white mb-3 sm:mb-4">
+            Kanchan Singh
+          </h1>
+          
+          <p ref={subtitleRef} className="text-xl sm:text-2xl md:text-3xl text-white/90 mb-4 sm:mb-5 font-light">
+            Model | Makeup Artist | Influencer | Miss UP 2024
+          </p>
+          
+          <p ref={descRef} className="text-base sm:text-lg md:text-xl text-white/80 max-w-3xl mx-auto mb-6 sm:mb-8">
+            Creating beauty that turns heads and transforms dreams into reality
+          </p>
 
-        {/* CTA Buttons */}
-        <div ref={buttonsRef} className="flex flex-col sm:flex-row gap-4 sm:gap-6 mb-12 sm:mb-16">
-          <button className="bg-[#D4B896] hover:bg-[#C4A886] text-black font-semibold px-8 py-4 rounded-lg transition-all hover:scale-105">
-            Book Makeup Session
-          </button>
-          <button className="border-2 border-white text-white hover:bg-white hover:text-black font-semibold px-8 py-4 rounded-lg transition-all hover:scale-105">
-            Collaborate With Me
-          </button>
-        </div>
+          {/* CTA Buttons */}
+          <div ref={buttonsRef} className="flex flex-col sm:flex-row gap-4 sm:gap-6 justify-center mb-6 sm:mb-8">
+            <button className="bg-[#D4B896] hover:bg-[#C4A886] text-black font-semibold px-8 py-4 rounded-lg transition-all hover:scale-105">
+              Book Makeup Session
+            </button>
+            <button className="border-2 border-white text-white hover:bg-white hover:text-black font-semibold px-8 py-4 rounded-lg transition-all hover:scale-105">
+              Collaborate With Me
+            </button>
+          </div>
 
-        {/* Social Media Icons */}
-        <div ref={socialRef} className="flex gap-6">
-          {/* Instagram */}
-          <a
-            href="https://instagram.com"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="bg-white/20 backdrop-blur-sm hover:bg-white/30 p-3 rounded-lg transition-all"
-          >
+          {/* Social Media Icons */}
+          <div ref={socialRef} className="flex gap-6 justify-center">
+            {/* Instagram */}
+            <a
+              href="https://instagram.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="bg-white/20 backdrop-blur-sm hover:bg-white/30 p-3 rounded-lg transition-all"
+            >
             <svg
               className="w-6 h-6 text-white"
               fill="currentColor"
@@ -139,6 +136,7 @@ const Hero = () => {
               <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z" />
             </svg>
           </a>
+          </div>
         </div>
       </div>
     </section>

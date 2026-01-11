@@ -1,4 +1,59 @@
+import { useEffect, useRef } from 'react'
+import { motion } from 'framer-motion'
+import { gsap } from 'gsap'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
+
+gsap.registerPlugin(ScrollTrigger)
+
 const Services = () => {
+  const sectionRef = useRef(null)
+  const headerRef = useRef(null)
+  const cardsRef = useRef(null)
+
+  useEffect(() => {
+    const ctx = gsap.context(() => {
+      // Header animation
+      gsap.fromTo(
+        headerRef.current.children,
+        { y: 50, opacity: 0 },
+        {
+          y: 0,
+          opacity: 1,
+          duration: 0.8,
+          stagger: 0.2,
+          ease: 'power3.out',
+          scrollTrigger: {
+            trigger: headerRef.current,
+            start: 'top 80%',
+            toggleActions: 'play none none none'
+          }
+        }
+      )
+
+      // Cards animation
+      if (cardsRef.current && cardsRef.current.children.length > 0) {
+        gsap.fromTo(
+          cardsRef.current.children,
+          { y: 80, opacity: 0 },
+          {
+            y: 0,
+            opacity: 1,
+            duration: 0.8,
+            stagger: 0.15,
+            ease: 'power3.out',
+            scrollTrigger: {
+              trigger: cardsRef.current,
+              start: 'top 85%',
+              toggleActions: 'play none none none'
+            }
+          }
+        )
+      }
+    }, sectionRef)
+
+    return () => ctx.revert()
+  }, [])
+
   const services = [
     {
       icon: (
@@ -75,10 +130,10 @@ const Services = () => {
   ]
 
   return (
-    <section className="py-16 sm:py-20 lg:py-24 bg-gray-50">
+    <section ref={sectionRef} className="py-16 sm:py-20 lg:py-24 bg-gray-50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Header */}
-        <div className="text-center mb-12 sm:mb-16">
+        <div ref={headerRef} className="text-center mb-12 sm:mb-16">
           <h2 className="text-4xl sm:text-5xl lg:text-6xl font-bold text-gray-900 mb-4 sm:mb-6">
             Services
           </h2>
@@ -88,18 +143,23 @@ const Services = () => {
         </div>
 
         {/* Services Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
+        <div ref={cardsRef} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
           {services.map((service, index) => (
-            <div
+            <motion.div
               key={index}
+              whileHover={{ y: -10, transition: { duration: 0.3 } }}
               className={`bg-white rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 p-6 sm:p-8 flex flex-col ${
                 service.highlight ? 'bg-gradient-to-br from-[#FFF8F0] to-white border-2 border-[#D4B896]/30' : ''
               }`}
             >
               {/* Icon */}
-              <div className="bg-[#D4B896] text-white rounded-xl w-16 h-16 flex items-center justify-center mb-6">
+              <motion.div 
+                whileHover={{ rotate: 360 }}
+                transition={{ duration: 0.6 }}
+                className="bg-[#D4B896] text-white rounded-xl w-16 h-16 flex items-center justify-center mb-6"
+              >
                 {service.icon}
-              </div>
+              </motion.div>
 
               {/* Title with Coming Soon Badge */}
               <div className="mb-4">
@@ -119,13 +179,15 @@ const Services = () => {
               </p>
 
               {/* Button */}
-              <a
+              <motion.a
                 href={service.link}
-                className="bg-[#D4B896] hover:bg-[#C4A886] text-white font-semibold py-3 px-6 rounded-lg transition-all hover:scale-105 text-center block"
+                whileHover={{ scale: 1.05 }}
+                whileTap={{ scale: 0.95 }}
+                className="bg-[#D4B896] hover:bg-[#C4A886] text-white font-semibold py-3 px-6 rounded-lg transition-colors text-center block"
               >
                 {service.button}
-              </a>
-            </div>
+              </motion.a>
+            </motion.div>
           ))}
         </div>
       </div>

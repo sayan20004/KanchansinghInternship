@@ -1,4 +1,21 @@
+import { motion } from 'framer-motion'
+
 const Achievements = () => {
+  const container = {
+    hidden: { opacity: 0 },
+    show: {
+      opacity: 1,
+      transition: {
+        staggerChildren: 0.2
+      }
+    }
+  }
+
+  const item = {
+    hidden: { y: 40, opacity: 0 },
+    show: { y: 0, opacity: 1 }
+  }
+
   const achievements = [
     {
       icon: (
@@ -50,13 +67,28 @@ const Achievements = () => {
         </div>
 
         {/* Achievements Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 lg:gap-10">
+        <motion.div 
+          variants={container}
+          initial="hidden"
+          whileInView="show"
+          viewport={{ once: true, amount: 0.3 }}
+          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 lg:gap-10"
+        >
           {achievements.map((achievement, index) => (
-            <div key={index} className="text-center">
+            <motion.div 
+              key={index} 
+              variants={item}
+              whileHover={{ y: -10 }}
+              className="text-center"
+            >
               {/* Icon */}
-              <div className="inline-flex items-center justify-center bg-[#D4B896] text-white rounded-2xl w-20 h-20 mb-6">
+              <motion.div 
+                whileHover={{ rotate: 360 }}
+                transition={{ duration: 0.6 }}
+                className="inline-flex items-center justify-center bg-[#D4B896] text-white rounded-2xl w-20 h-20 mb-6"
+              >
                 {achievement.icon}
-              </div>
+              </motion.div>
 
               {/* Title */}
               <h3 className="text-xl sm:text-2xl font-bold text-gray-900 mb-3">
@@ -67,9 +99,9 @@ const Achievements = () => {
               <p className="text-gray-600 leading-relaxed">
                 {achievement.description}
               </p>
-            </div>
+            </motion.div>
           ))}
-        </div>
+        </motion.div>
       </div>
     </section>
   )
